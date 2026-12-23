@@ -175,11 +175,7 @@
       "!src/**/*.d.ts",
       "!src/index.tsx",
       "!src/reportWebVitals.ts",
-      "!src/components/DividendCalculator.tsx",
-      "!src/components/InvestorTips.tsx",
-      "!src/components/Navigation.tsx",
-      "!src/data/*.ts",
-      "!src/types/Investment.ts"
+      "!src/components/Navigation.tsx"
     ],
     "coverageThreshold": {
       "global": {

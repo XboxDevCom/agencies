@@ -51,14 +51,26 @@ async function run() {
     await page.type('#agency-search', 'Secret Unicorn');
     assert.equal(await page.$eval('#agency-search', input => input.value), 'Secret Unicorn');
     assert.equal(await page.$$eval('.agency-row', rows => rows.length), 1);
+    for (const selector of ['link[rel="canonical"]', 'meta[name="description"]', 'meta[property="og:title"]']) assert.equal(await page.$$eval(selector, tags => tags.length), 1, `Expected one ${selector}`);
     for (const route of ['investor-tips', 'dividend-calculator']) {
-      const response = await page.goto(`${origin}/${route}/?lang=de`, { waitUntil: 'load' });
-      assert.equal(response.status(), 200, `Missing direct route ${route}`);
-      await page.waitForSelector('.archive-note');
+      await page.goto(`${origin}/${route}/`, { waitUntil: 'load' });
+      await page.waitForSelector('.agency-row');
+      assert.equal(new URL(page.url()).pathname, '/', `${route} does not lead to the directory`);
     }
+    for (const asset of ['sitemap.xml', 'robots.txt', 'og-image.png', 'favicon.ico']) assert(fs.statSync(path.join(root, asset)).size > 0, `Empty ${asset}`);
+    // Without JavaScript the page must still list every agency.
+    const plain = await browser.newPage();
+    await plain.setJavaScriptEnabled(false);
+    for (const width of [1440, 320]) {
+      await plain.setViewport({ width, height: 950 });
+      await plain.goto(`${origin}/`, { waitUntil: 'load' });
+      assert.equal(await plain.$$eval('.static-row', rows => rows.length), expected);
+      assert(!(await plain.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), `Static overflow at ${width}px`);
+    }
+    await plain.close();
     assert.equal(failures.length, 0, failures.join('\n'));
     assert.equal(report.reduce((count, result) => count + result.violations.length, 0), 0, 'Accessibility violations; see report');
-    console.log('Real directory, responsive layouts, profile and direct routes passed.');
+    console.log('Real directory, responsive layouts, profile, redirects and static text passed.');
   } finally {
     fs.writeFileSync(path.join(root, '../accessibility-report.json'), JSON.stringify(report, null, 2));
     if (browser) await browser.close();

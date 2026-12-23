@@ -42,18 +42,12 @@ export interface TranslationKeys {
   'search.noResults': string;
   'search.noResultsDescription': string;
   'filters.title': string;
-  'filters.agencyType': string;
-  'filters.agencyType.help': string;
-  'filters.pricingModel': string;
-  'filters.pricingModel.help': string;
   'filters.platform': string;
   'filters.platform.help': string;
   'filters.focus': string;
   'filters.focus.help': string;
   'filters.status': string;
   'filters.status.help': string;
-  'filters.minFollowers': string;
-  'filters.minFollowers.help': string;
   'filters.clearAll': string;
   'filters.activeFilters': string;
   'filters.activeCount': string;
