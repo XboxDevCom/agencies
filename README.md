@@ -5,7 +5,7 @@ Agenturen, Creator-Netzwerke und verwandte Marketinganbieter im DACH-Umfeld. Rea
 ## Modernisierung September 2026
 
 - Responsive Verzeichnisansicht mit Suchfeld, Filtern und Agenturprofilen.
-- Filter für Schwerpunkt, Plattform, Land, Status und dokumentierte Vertrags-/Reichweitenangaben; Sortierung nach allen bisherigen Datenfeldern.
+- Filter für Schwerpunkt, Plattform, Land und Status. Filter für Typ, Preismodell und Reichweite fehlen, solange kein Eintrag dort einen belegten Wert hat.
 - Oberfläche auf Deutsch, Englisch, Französisch und Italienisch. Recherchetexte behalten ihre Ursprungssprache.
 - 45 bestehende Einträge erhalten. Bei 43 Einträgen liegen feldbezogene Quellen vor, teils historische Anbieterbelege; zwei Identitäten bleiben ungeklärt. Aktueller Betrieb ist damit nicht pauschal bestätigt.
 - Quellen, Prüfdatum und geprüfte Felder stehen direkt im Agenturprofil und in `public/data.csv`.
@@ -28,7 +28,7 @@ npm run validate:translations
 npm run build
 ```
 
-Der Build liegt in `build/`. `scripts/copy-data.js` erhält den Domain-Eintrag und erzeugt direkte HTML-Einstiegspunkte für die bestehenden Unterseiten sowie `404.html`.
+Der Build liegt in `build/`. `scripts/copy-data.js` erhält den Domain-Eintrag, schreibt den statischen Text und erzeugt die Weiterleitungen sowie `404.html`.
 
 `npm run test:accessibility` prüft den gebauten Stand mit Puppeteer und axe über einen temporären HTTP-Server. Echte Datenzeilen müssen geladen sein. Der Test prüft Desktop/Mobilansichten, horizontales Überlaufen, das Profil und direkte Unterseiten. Er wird im GitHub-Workflow ausgeführt. JSDOM-Tests ersetzen keine visuelle oder manuelle Prüfung assistiver Technologien.
 
@@ -53,13 +53,11 @@ Alle Datensätze müssen einen eindeutigen Namen haben. HTTP(S)-Links werden gep
 
 Details und offene Identitäten: [DATA_REVIEW.md](DATA_REVIEW.md).
 
-## Bestehende Zusatzseiten
+## Statischer Text und entfernte Seiten
 
-- `/`: Agenturverzeichnis
-- `/investor-tips`: bestehende Investoren-Seite, als Archiv gekennzeichnet
-- `/dividend-calculator`: bestehender Rechner, als Archiv gekennzeichnet
+`scripts/copy-data.js` schreibt beim Build alle Einträge als Text in `build/index.html`, damit die Seite auch ohne JavaScript und für Suchmaschinen lesbar ist. Der CSV-Bestand liegt zusätzlich in der Seite, die Anwendung braucht dafür keine zweite Anfrage.
 
-Die Finanzseiten enthalten historische, ungeprüfte Kurs-, Rendite- und Steuerannahmen. Ihre Inhalte und Berechnungsmodelle wurden nicht fachlich aktualisiert. Sie stehen unter „Weitere Tools“ und dürfen nicht als aktuelle Finanzplanung verstanden werden.
+Investoren-Tipps und Dividendenrechner sind seit dem 23.12.2026 entfernt; ihre Kurs-, Rendite- und Steuerangaben waren ungeprüft. `/investor-tips/` und `/dividend-calculator/` leiten auf die Startseite weiter.
 
 ## Veröffentlichung
 

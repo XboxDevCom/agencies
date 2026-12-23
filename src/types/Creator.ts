@@ -29,10 +29,7 @@ export interface Creator {
 export interface FilterOptions {
   platform: string;
   status: string;
-  minFollowers: number;
   focus: string;
-  type: string;
-  pricing_model: string;
   country?: string;
 }
 
@@ -171,8 +168,5 @@ export const DEFAULT_CREATOR: Creator = {
 export const DEFAULT_FILTERS: FilterOptions = {
   platform: '',
   status: '',
-  minFollowers: 0,
-  focus: '',
-  type: '',
-  pricing_model: ''
+  focus: ''
 };

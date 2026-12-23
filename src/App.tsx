@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { I18nProvider, useTranslation } from './i18n/I18nProvider';
@@ -11,8 +11,6 @@ import SearchAndFilter from './components/SearchAndFilter';
 import Navigation from './components/Navigation';
 import Footer from './components/Footer';
 import SEO from './components/SEO';
-const InvestorTips = lazy(() => import('./components/InvestorTips'));
-const DividendCalculator = lazy(() => import('./components/DividendCalculator'));
 
 function Directory() {
   const { t } = useTranslation();
@@ -26,9 +24,7 @@ function Directory() {
   const reviewed = creators.filter(a => a.source_urls?.length && a.checked_at).length;
   const fields: [keyof Creator, string][] = [
     ['agency', t('table.agency')], ['location', t('table.location')], ['focus', t('table.focus')],
-    ['platforms', t('table.platforms')], ['type', t('table.type')], ['pricing_model', t('table.pricing')],
-    ['legal_form', t('table.legalForm')], ['founding_year', t('table.founded')], ['departments', t('table.departments')],
-    ['references', t('table.references')], ['conditions', t('table.conditions')], ['followers', t('table.followers')], ['status', t('table.status')],
+    ['platforms', t('table.platforms')], ['status', t('table.status')],
   ];
   return <>
     <SEO title={`DACH Agency Directory · XboxDev`} description={c.subtitle} />
@@ -58,16 +54,13 @@ function Directory() {
     </main>
   </>;
 }
-function Archive({ children }: { children: React.ReactNode }) {
-  return <main id="main-content" className="legacy-page"><div className="archive-note" lang="de"><strong>Archiv: historische Beispieldaten</strong><p>Diese Tools enthalten ungeprüfte Kurs-, Rendite- und Steuerangaben aus dem Altbestand. Berechnungen sind nicht als aktuelle Finanzplanung geeignet.</p></div><Suspense fallback={<p role="status">Loading…</p>}>{children}</Suspense></main>;
-}
 function NotFound() {
   const c = useDirectoryCopy();
   return <main id="main-content" className="directory-shell state-panel"><h1>{c.missingPage}</h1><Link className="button-primary" to="/">{c.back}</Link></main>;
 }
 function Shell() {
   const { t } = useTranslation();
-  return <div className="app-shell"><a className="skip-link" href="#main-content">{t('nav.skipToMain')}</a><Navigation /><Routes><Route path="/" element={<Directory />} /><Route path="/investor-tips" element={<Archive><InvestorTips /></Archive>} /><Route path="/dividend-calculator" element={<Archive><DividendCalculator /></Archive>} /><Route path="*" element={<NotFound />} /></Routes><Footer /></div>;
+  return <div className="app-shell"><a className="skip-link" href="#main-content">{t('nav.skipToMain')}</a><Navigation /><Routes><Route path="/" element={<Directory />} /><Route path="*" element={<NotFound />} /></Routes><Footer /></div>;
 }
 export default function App() {
   return <HelmetProvider><I18nProvider><BrowserRouter><Shell /></BrowserRouter></I18nProvider></HelmetProvider>;

@@ -117,7 +117,7 @@ Prüfdatum: 2026-09-11. Geprüfte Felder: `agency, url, focus, description, loca
 
 Prüfdatum: 2026-09-12. Geprüfte Felder: `agency, focus, description`.
 
-- [Quelle 1](https://www.medialuchs.de/influencer-marketing.html)
+- [Quelle 1](https://web.archive.org/web/20260906023705/https://www.medialuchs.de/influencer-marketing.html)
 
 Historischer Anbieterbeleg: Die frühere Domain digitalninjas.de enthält inzwischen Casino-Inhalte und ist kein bestätigter Agenturauftritt. Auch die bisher eingetragene Variante digital-ninjas.de ist nicht bestätigt. Daher kein Website-Link.
 

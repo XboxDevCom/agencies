@@ -117,10 +117,7 @@ export const filterCreators = (
         f.toLowerCase().includes(filters.focus.toLowerCase())
       )) &&
       (filters.status === '' || creator.status === filters.status) &&
-      (filters.type === '' || creator.type === filters.type) &&
-      (filters.pricing_model === '' || creator.pricing_model === filters.pricing_model) &&
-      (!filters.country || (creator.country || 'unknown').split(',').map(country => country.trim()).includes(filters.country)) &&
-      (filters.minFollowers === 0 || (creator.followers !== null && creator.followers >= filters.minFollowers))
+      (!filters.country || (creator.country || 'unknown').split(',').map(country => country.trim()).includes(filters.country))
     );
   });
 };

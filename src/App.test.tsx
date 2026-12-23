@@ -69,3 +69,22 @@ test('historical evidence does not expose an unverified website as an agency lin
   fireEvent.click(screen.getByRole('button', { name: 'Current Agency' }));
   expect(within(screen.getByRole('dialog')).getByRole('link', { name: /^Website/ })).toHaveAttribute('href', 'https://current.example');
 });
+test('renders the records embedded by the build without a request', () => {
+  const embedded = document.createElement('script');
+  embedded.type = 'text/csv';
+  embedded.id = 'directory-data';
+  embedded.textContent = csv;
+  document.body.appendChild(embedded);
+  render(<App />);
+  expect(screen.getByRole('button', { name: 'Alpha Agency' })).toBeInTheDocument();
+  expect(fetch).not.toHaveBeenCalled();
+  embedded.remove();
+});
+test('offers only filters with recorded values and links the legal pages', async () => {
+  render(<App />);
+  await screen.findByRole('button', { name: 'Alpha Agency' });
+  expect(within(screen.getByRole('complementary')).getAllByRole('combobox').map(select => select.id)).toEqual(['filter-focus', 'filter-platform', 'filter-country', 'filter-status']);
+  expect(within(screen.getByLabelText('Status')).queryByRole('option', { name: 'Aktiv' })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', 'https://xboxdev.com/impressum/');
+  expect(screen.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute('href', 'https://xboxdev.com/datenschutzerklaerung/');
+});

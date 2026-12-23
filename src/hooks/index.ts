@@ -1,14 +1,23 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { Creator, FilterOptions, SortConfig } from '../types/Creator';
+import { Creator, DEFAULT_FILTERS, FilterOptions, SortConfig } from '../types/Creator';
 import { debounce, filterCreators, sortCreators, parseCreatorCSV, storage } from '../utils';
+
+// The build embeds data.csv in the page (scripts/copy-data.js), so the directory renders without a second request.
+const readEmbeddedCreators = (): Creator[] => {
+  const csv = document.getElementById('directory-data')?.textContent;
+  if (!csv) return [];
+  try { return parseCreatorCSV(csv); } catch { return []; }
+};
 
 // Custom hook for data loading with error handling and caching
 export const useCreatorData = () => {
-  const [creators, setCreators] = useState<Creator[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [creators, setCreators] = useState<Creator[]>(readEmbeddedCreators);
+  const [embedded] = useState(creators.length > 0);
+  const [loading, setLoading] = useState(!embedded);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    if (embedded) return;
     const controller = new AbortController();
     let cancelled = false;
     setLoading(true);
@@ -19,7 +28,7 @@ export const useCreatorData = () => {
       .catch(err => { if (!cancelled) setError(err instanceof Error ? err.message : 'Data unavailable'); })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; controller.abort(); };
-  }, [attempt]);
+  }, [attempt, embedded]);
   const refreshData = useCallback(() => setAttempt(previous => previous + 1), []);
   return { creators, loading, error, refreshData };
 };
@@ -48,14 +57,7 @@ export const useSearch = (initialQuery = '', delay = 300) => {
 // Custom hook for filtering and sorting
 export const useCreatorFiltering = (creators: Creator[]) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [filters, setFilters] = useState<FilterOptions>({
-    platform: '',
-    status: '',
-    minFollowers: 0,
-    focus: '',
-    type: '',
-    pricing_model: ''
-  });
+  const [filters, setFilters] = useState<FilterOptions>({ ...DEFAULT_FILTERS });
   const [sortConfig, setSortConfig] = useState<SortConfig>({
     field: 'agency',
     direction: 'asc'
@@ -85,19 +87,12 @@ export const useCreatorFiltering = (creators: Creator[]) => {
   }, []);
 
   const clearFilters = useCallback(() => {
-    setFilters({
-      platform: '',
-      status: '',
-      minFollowers: 0,
-      focus: '',
-      type: '',
-      pricing_model: ''
-    });
+    setFilters({ ...DEFAULT_FILTERS });
     setSearchQuery('');
   }, []);
 
   const hasActiveFilters = useMemo(() => {
-    return Object.values(filters).some(value => value !== '' && value !== 0) || searchQuery !== '';
+    return Object.values(filters).some(value => value !== '') || searchQuery !== '';
   }, [filters, searchQuery]);
 
   return {
