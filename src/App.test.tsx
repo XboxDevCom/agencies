@@ -30,7 +30,6 @@ test('dialog restores focus and search accepts spaces after closing', async () =
   await user.click(trigger);
   const dialog = screen.getByRole('dialog');
   expect(within(dialog).getByRole('heading', { name: 'Alpha Agency' })).toBeInTheDocument();
-  expect(within(dialog).getAllByText('Nicht belegt').length).toBeGreaterThan(0);
   await user.click(within(dialog).getByRole('button', { name: 'Schließen' }));
   expect(trigger).toHaveFocus();
   await user.type(screen.getByRole('searchbox'), 'Alpha Agency');
@@ -87,4 +86,20 @@ test('offers only filters with recorded values and links the legal pages', async
   expect(within(screen.getByLabelText('Status')).queryByRole('option', { name: 'Aktiv' })).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', 'https://xboxdev.com/impressum/');
   expect(screen.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute('href', 'https://xboxdev.com/datenschutzerklaerung/');
+});
+test.each([['de', 'Rechtsform', 'Nicht belegt'], ['en', 'Legal Form', 'Not documented'], ['fr', 'Forme Juridique', 'Non documenté'], ['it', 'Forma Legale', 'Non documentato']])('names reviewed fields and shows only documented facts (%s)', async (language, legalForm, placeholder) => {
+  (fetch as jest.Mock).mockResolvedValue({ ok: true, text: async () => 'agency,url,focus,platforms,status,legal_form,source_urls,checked_at,verified_fields\nKnown Agency,https://known.example,Gaming,,unknown,GmbH,https://known.example/about,2026-09-12,"agency, legal_form"\nBare Agency,,,,unknown,,,,' });
+  window.history.replaceState({}, '', `/?lang=${language}`);
+  localStorage.setItem('creator-agencies-language', language);
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: 'Known Agency' }));
+  const known = screen.getByRole('dialog');
+  expect(within(known).getAllByRole('term').map(term => term.textContent)).toEqual([legalForm]);
+  expect(known).toHaveTextContent(`, ${legalForm}`);
+  expect(known).not.toHaveTextContent('legal_form');
+  fireEvent.click(known.querySelector('.icon-button') as HTMLElement);
+  fireEvent.click(screen.getByRole('button', { name: 'Bare Agency' }));
+  expect(within(screen.getByRole('dialog')).queryAllByRole('term')).toHaveLength(0);
+  expect(screen.getByRole('dialog')).not.toHaveTextContent(placeholder);
+  expect(document.getElementById('results-table')).not.toHaveTextContent(placeholder);
 });
