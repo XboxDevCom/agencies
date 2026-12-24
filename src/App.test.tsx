@@ -97,9 +97,9 @@ test.each([['de', 'Rechtsform', 'Nicht belegt'], ['en', 'Legal Form', 'Not docum
   expect(within(known).getAllByRole('term').map(term => term.textContent)).toEqual([legalForm]);
   expect(known).toHaveTextContent(`, ${legalForm}`);
   expect(known).not.toHaveTextContent('legal_form');
-  fireEvent.click(known.querySelector('.icon-button') as HTMLElement);
+  fireEvent.click(within(known).getAllByRole('button')[0]);
   fireEvent.click(screen.getByRole('button', { name: 'Bare Agency' }));
   expect(within(screen.getByRole('dialog')).queryAllByRole('term')).toHaveLength(0);
   expect(screen.getByRole('dialog')).not.toHaveTextContent(placeholder);
-  expect(document.getElementById('results-table')).not.toHaveTextContent(placeholder);
+  screen.getAllByRole('listitem').forEach(item => expect(item).not.toHaveTextContent(placeholder));
 });
